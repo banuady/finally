@@ -34,10 +34,11 @@ jobs:
           additional_permissions: |
             actions: read
 
-          # Reduce token usage: force Sonnet 4.6, disable extended thinking, low effort, cap turns
+          # Reduce token usage: force Sonnet 4.6, low effort, cap turns, restrict tools, focused system prompt
           claude_args: >-
             --model claude-sonnet-4-6
-            --no-thinking
             --effort low
-            --max-turns 10
+            --max-turns 7
+            --allowedTools Bash,Read,Edit,Write,Grep,Glob
+            --system-prompt "You are a helpful assistant responding to GitHub issues and comments. Be concise and focused. Only read files directly relevant to the request. Do not explore the full codebase unless explicitly asked. Prefer asking a clarifying question over doing broad analysis."
 
