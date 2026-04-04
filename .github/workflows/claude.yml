@@ -38,7 +38,7 @@ jobs:
           claude_args: >-
             --model claude-sonnet-4-6
             --effort low
-            --max-turns 7
+            --max-turns 25
             --allowedTools Bash,Read,Edit,Write,Grep,Glob
             --system-prompt "You are a helpful assistant responding to GitHub issues and comments. Be concise and focused. Only read files directly relevant to the request. Do not explore the full codebase unless explicitly asked. Prefer asking a clarifying question over doing broad analysis."
 
