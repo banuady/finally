@@ -1370,3 +1370,152 @@ This is a strategic tuning change that balances workflow capability with cost ef
 **Date**: April 5, 2026  
 **Changes Reviewed**: 1 file, 1 line modified  
 **Status**: Ready for deployment
+
+---
+
+## Review Session 3: Turn Limit Error Handling & Permissions Fix
+**Date**: April 5, 2026  
+**Branch**: main  
+**Files Modified**: 1 (`.github/workflows/claude.yml`)  
+**Commits Since Last Review**: 0 (uncommitted changes)
+
+### Summary of Changes
+
+The workflow was updated with improved error handling and permission escalation to gracefully handle Claude Code's maximum turn limit (7 turns).
+
+### Detailed Changes
+
+#### 1. **Permission Escalation: `issues: read` → `issues: write`**
+- **File**: `.github/workflows/claude.yml` (Line 18)
+- **Change**: Updated GitHub workflow permissions
+- **Rationale**: Enables the new comment-posting step to create comments on issues when Claude hits the turn limit
+- **Impact**: Low - minimal security change, only adds write capability for issue comments
+
+#### 2. **Error Handling: `continue-on-error: true` on Claude Step**
+- **File**: `.github/workflows/claude.yml` (Line 30)
+- **Change**: Added `continue-on-error: true` to the "Run Claude Code" step
+- **Rationale**: Prevents the entire workflow from failing when Claude reaches the maximum turn limit (7 turns)
+- **Impact**: High - ensures the workflow can continue to the feedback step
+
+#### 3. **New Step: Comment on Turn Limit Exceeded**
+- **File**: `.github/workflows/claude.yml` (Lines 46-58)
+- **Change**: Added conditional step using `actions/github-script@v7`
+- **Behavior**: 
+  - Triggers only when the Claude step fails (`if: steps.claude.outcome == 'failure'`)
+  - Posts a comment on the GitHub issue notifying the user
+  - Suggests retrying with a more focused/narrower question
+- **Impact**: High - improves user feedback and transparency
+
+### Context
+
+**Problem Statement**:
+- Claude Code workflow was hitting the 7-turn maximum limit when processing complex GitHub issues
+- When this happened, the entire workflow failed with no feedback to the user
+- Users didn't know why their request failed or how to proceed
+
+**Solution**:
+- Allow workflow to continue even if Claude hits the turn limit
+- Automatically post a helpful comment on the issue explaining what happened
+- Guides users to rephrase with a more focused question
+
+### Assessment
+
+✅ **Solves the Stated Problem**: The changes directly address the turn limit failure issue
+✅ **Backward Compatible**: Existing successful runs unaffected
+✅ **Low Risk**: Permissions change is minimal and necessary; error handling is standard practice
+✅ **User-Friendly**: Automatic comment provides clear feedback instead of silent failure
+✅ **Minimal Changes**: Three focused modifications without unnecessary complexity
+
+### Code Quality
+
+- Proper use of GitHub Actions conditional syntax (`if: steps.claude.outcome == 'failure'`)
+- Clear and concise user-facing message
+- Standard GitHub Actions patterns applied
+- No syntax errors detected
+
+### Testing Recommendations
+
+1. **Manual Test**: Tag @claude on a GitHub issue with a complex request
+2. **Verify**: Check that the workflow runs to completion
+3. **Validate**: Confirm that if turn limit is hit, a comment is posted on the issue
+4. **Monitor**: Track turn utilization across multiple runs
+
+### Risk Assessment
+
+**Risk Level**: LOW
+- Changes are additive (no removal of functionality)
+- Error handling is defensive (only activates on failure)
+- Permissions escalation is scoped to issue comments only
+- No impact on successful workflow executions
+
+---
+**Review Complete**  
+**Status**: ✅ Approved for Merge  
+**Recommendation**: Ready to commit and deploy
+
+---
+
+## Review Completed: [SESSION e2f058ab-d9e2-4891-8f0c-b488695828ac]
+
+### Summary of Changes Since Last Commit
+
+**Commit**: `96349ba` - "tune up the max turns for claude"  
+**Modified Files**: 1 (`.github/workflows/claude.yml`)  
+**Status**: 2 files with uncommitted changes
+
+### Detailed Analysis
+
+#### File: `.github/workflows/claude.yml`
+
+**Change 1: Permission Escalation (Line 18)**
+- **From**: `issues: read`
+- **To**: `issues: write`
+- **Purpose**: Enable posting comments on GitHub issues for user feedback
+- **Risk Assessment**: ✅ Very Low - permissions scoped to issue comments only
+- **Impact**: Required for error handling feedback mechanism
+
+**Change 2: Error Handling Configuration (Line 30)**
+- **Added**: `continue-on-error: true` on "Run Claude Code" step
+- **Purpose**: Prevent workflow failure when Claude hits maximum turn limit
+- **Risk Assessment**: ✅ Very Low - standard GitHub Actions practice
+- **Impact**: Enables graceful failure handling instead of silent failures
+
+**Change 3: User Feedback Step (Lines 46-58)**
+- **Type**: New conditional workflow step
+- **Trigger**: `if: steps.claude.outcome == 'failure'`
+- **Action**: Posts automated comment to GitHub issue
+- **Message**: Informs user that turn limit was exceeded with retry suggestion
+- **Risk Assessment**: ✅ Very Low - conditional only, uses official GitHub action
+- **Impact**: Significant UX improvement through immediate, actionable feedback
+
+### Quality Assessment
+
+✅ **Code Quality**: Follows GitHub Actions best practices  
+✅ **Security**: Minimal permission escalation, properly scoped  
+✅ **Backward Compatibility**: No impact on successful executions  
+✅ **User Experience**: Significant improvement through feedback mechanism  
+✅ **Syntax**: Valid YAML structure  
+
+### Contextual Integration
+
+These changes work cohesively with previous improvements:
+- **Previous commit** (96349ba): Increased turn limit from 7 to 25 (capacity improvement)
+- **Current changes**: Add graceful failure handling + user feedback (resilience improvement)
+
+Together they create a robust system where Claude can attempt complex requests, and if limits are exceeded, users receive immediate feedback.
+
+### Overall Assessment
+
+**Risk Level**: 🟢 **VERY LOW**
+- All changes are additive and defensive
+- Conditional logic prevents false positives
+- No breaking changes to workflow logic
+- Uses standard GitHub Actions patterns
+
+**Status**: ✅ **READY FOR DEPLOYMENT**
+
+The uncommitted changes represent meaningful improvements to error handling and user experience. No blockers or concerns identified. Recommended to commit and deploy to main branch.
+
+**Review Timestamp**: Generated from session e2f058ab-d9e2-4891-8f0c-b488695828ac  
+**Reviewed by**: Change Reviewer Agent
+
